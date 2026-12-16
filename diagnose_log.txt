@@ -1,0 +1,121 @@
+=== where python / py ===
+C:\Users\Alsea 5\AppData\Local\Programs\Python\Python313\python.exe
+C:\Users\Alsea 5\AppData\Local\Microsoft\WindowsApps\python.exe
+C:\Users\Alsea 5\AppData\Local\Programs\Python\Launcher\py.exe
+Using: python
+Python: 3.13.9 (tags/v3.13.9:8183fa5, Oct 14 2025, 14:09:13) [MSC v.1944 64 bit (AMD64)]
+Executable: C:\Users\Alsea 5\AppData\Local\Programs\Python\Python313\python.exe
+Windows: Windows-10-10.0.19045-SP0 | CPU: AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD
+Folder: C:\Users\Alsea 5\Downloads\bge_webview_bookmarks\bge_pilot
+vcruntime140.dll found
+vcruntime140_1.dll found
+msvcp140.dll found
+msvcp140_1.dll found
+
+Model files:
+  model_quantized.onnx: 743,387 bytes
+  tokenizer.json: 17,098,085 bytes
+
+--- import numpy ---
+2.5.5
+OK
+
+--- import onnxruntime ---
+Windows fatal exception: access violation
+
+Current thread 0x000020a4 (most recent call first):
+  File "<frozen importlib._bootstrap>", line 488 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 1321 in create_module
+  File "<frozen importlib._bootstrap>", line 813 in module_from_spec
+  File "<frozen importlib._bootstrap>", line 921 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1331 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1360 in _find_and_load
+  File "C:\Users\Alsea 5\AppData\Local\Programs\Python\Python313\Lib\site-packages\onnxruntime\capi\_pybind_state.py", line 32 in <module>
+  File "<frozen importlib._bootstrap>", line 488 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 1027 in exec_module
+  File "<frozen importlib._bootstrap>", line 935 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1331 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1360 in _find_and_load
+  File "C:\Users\Alsea 5\AppData\Local\Programs\Python\Python313\Lib\site-packages\onnxruntime\__init__.py", line 26 in <module>
+  File "<frozen importlib._bootstrap>", line 488 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 1027 in exec_module
+  File "<frozen importlib._bootstrap>", line 935 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1331 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1360 in _find_and_load
+  File "<string>", line 1 in <module>
+FAILED, exit code 3221225477 (0xC0000005)
+
+--- import tokenizers ---
+1.0.0
+OK
+
+--- load tokenizer ---
+
+OK
+
+--- load model ---
+cess violation
+
+Current thread 0x00000f10 (most recent call first):
+  File "<frozen importlib._bootstrap>", line 488 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 1321 in create_module
+  File "<frozen importlib._bootstrap>", line 813 in module_from_spec
+  File "<frozen importlib._bootstrap>", line 921 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1331 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1360 in _find_and_load
+  File "C:\Users\Alsea 5\AppData\Local\Programs\Python\Python313\Lib\site-packages\onnxruntime\capi\_pybind_state.py", line 32 in <module>
+  File "<frozen importlib._bootstrap>", line 488 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 1027 in exec_module
+  File "<frozen importlib._bootstrap>", line 935 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1331 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1360 in _find_and_load
+  File "C:\Users\Alsea 5\AppData\Local\Programs\Python\Python313\Lib\site-packages\onnxruntime\__init__.py", line 26 in <module>
+  File "<frozen importlib._bootstrap>", line 488 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 1027 in exec_module
+  File "<frozen importlib._bootstrap>", line 935 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1331 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1360 in _find_and_load
+  File "C:\Users\Alsea 5\Downloads\bge_webview_bookmarks\bge_pilot\bge_onnx.py", line 9 in <module>
+  File "<frozen importlib._bootstrap>", line 488 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 1027 in exec_module
+  File "<frozen importlib._bootstrap>", line 935 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1331 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1360 in _find_and_load
+  File "<string>", line 1 in <module>
+FAILED, exit code 3221225477 (0xC0000005)
+
+--- encode a query ---
+cess violation
+
+Current thread 0x000017e0 (most recent call first):
+  File "<frozen importlib._bootstrap>", line 488 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 1321 in create_module
+  File "<frozen importlib._bootstrap>", line 813 in module_from_spec
+  File "<frozen importlib._bootstrap>", line 921 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1331 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1360 in _find_and_load
+  File "C:\Users\Alsea 5\AppData\Local\Programs\Python\Python313\Lib\site-packages\onnxruntime\capi\_pybind_state.py", line 32 in <module>
+  File "<frozen importlib._bootstrap>", line 488 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 1027 in exec_module
+  File "<frozen importlib._bootstrap>", line 935 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1331 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1360 in _find_and_load
+  File "C:\Users\Alsea 5\AppData\Local\Programs\Python\Python313\Lib\site-packages\onnxruntime\__init__.py", line 26 in <module>
+  File "<frozen importlib._bootstrap>", line 488 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 1027 in exec_module
+  File "<frozen importlib._bootstrap>", line 935 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1331 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1360 in _find_and_load
+  File "C:\Users\Alsea 5\Downloads\bge_webview_bookmarks\bge_pilot\bge_onnx.py", line 9 in <module>
+  File "<frozen importlib._bootstrap>", line 488 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 1027 in exec_module
+  File "<frozen importlib._bootstrap>", line 935 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1331 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1360 in _find_and_load
+  File "<string>", line 1 in <module>
+FAILED, exit code 3221225477 (0xC0000005)
+
+--- load index ---
+2410 chunks; []
+OK
+Exit code: 0
