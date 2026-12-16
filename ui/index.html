@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Búsqueda semántica</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="h-screen flex flex-col bg-slate-50 text-slate-800 font-sans">
+
+  <header class="border-b border-slate-200 bg-white px-4 py-3 flex flex-wrap gap-2 items-center">
+    <input id="q" type="text" disabled autocomplete="off" placeholder="Escribe tu consulta..."
+           class="flex-1 min-w-64 rounded-lg border border-slate-300 px-3 py-2 text-base
+                  focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100">
+    <select id="doc" class="rounded-lg border border-slate-300 bg-white px-2 py-2 max-w-64 truncate">
+      <option value="">Todos los documentos</option>
+    </select>
+    <select id="k" class="rounded-lg border border-slate-300 bg-white px-2 py-2" title="Número de resultados">
+      <option value="5">5 resultados</option>
+      <option value="10">10 resultados</option>
+      <option value="20">20 resultados</option>
+    </select>
+    <button id="go" disabled
+            class="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700
+                   disabled:bg-slate-300 disabled:cursor-not-allowed">Buscar</button>
+    <button id="marks" disabled aria-pressed="false" title="Ver los fragmentos marcados"
+            class="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 font-medium
+                   text-slate-700 hover:bg-slate-100 aria-pressed:border-amber-400 aria-pressed:bg-amber-50
+                   aria-pressed:text-amber-800 disabled:text-slate-300 disabled:cursor-not-allowed
+                   disabled:hover:bg-white">
+      <svg viewBox="0 0 24 24" class="size-4 fill-current" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17.2a.5.5 0 0 1-.8.4L12 17l-6.2 4.6a.5.5 0 0 1-.8-.4V4a1 1 0 0 1 1-1z"/></svg>
+      Marcadores
+      <span id="marks-count" class="rounded-full bg-slate-200 px-1.5 text-xs font-semibold text-slate-700">0</span>
+    </button>
+  </header>
+
+  <div id="warn" class="hidden border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800"></div>
+
+  <main class="flex-1 min-h-0 flex">
+    <aside id="list" class="w-80 shrink-0 overflow-y-auto border-r border-slate-200 bg-white"></aside>
+    <section id="reader" class="flex-1 overflow-y-auto p-6">
+      <p id="empty" class="text-slate-400">Escribe una consulta para empezar.</p>
+      <article id="article" class="hidden max-w-3xl">
+        <div class="flex items-start justify-between gap-3">
+          <h2 id="r-title" class="text-xl font-semibold"></h2>
+          <button id="r-mark" aria-pressed="false"
+                  class="group flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5
+                         text-sm text-slate-700 hover:bg-slate-100 aria-pressed:border-amber-400
+                         aria-pressed:bg-amber-50 aria-pressed:text-amber-800">
+            <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current stroke-2 group-aria-pressed:fill-current" aria-hidden="true"><path stroke-linejoin="round" d="M6 3h12a1 1 0 0 1 1 1v17.2a.5.5 0 0 1-.8.4L12 17l-6.2 4.6a.5.5 0 0 1-.8-.4V4a1 1 0 0 1 1-1z"/></svg>
+            <span id="r-mark-label">Marcar</span>
+          </button>
+        </div>
+        <p id="r-file" class="mt-0.5 hidden truncate text-xs text-slate-400"></p>
+        <p id="r-meta" class="mt-1 mb-4 text-sm text-slate-500"></p>
+        <div id="r-body" class="whitespace-pre-wrap leading-relaxed"></div>
+        <div id="r-cite" class="mt-6 rounded-lg border border-slate-200 bg-white p-4 text-sm">
+          <h3 class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Cita</h3>
+          <p id="r-cite-text" class="text-slate-700"></p>
+          <ul id="r-meta-lines" class="mt-3 space-y-0.5 border-t border-slate-100 pt-3 text-slate-500"></ul>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white px-4 py-2 flex items-center justify-between gap-3 text-sm text-slate-500">
+    <span id="status" class="min-w-0 truncate">Cargando...</span>
+    <div class="flex shrink-0 gap-2">
+      <button id="export" disabled title="Exporta las citas de todos los marcadores (.txt o .json)"
+              class="rounded-lg border border-slate-300 px-3 py-1 text-slate-700 hover:bg-slate-100
+                     disabled:text-slate-300 disabled:cursor-not-allowed disabled:hover:bg-transparent">
+        Exportar citas</button>
+      <button id="open" disabled
+              class="rounded-lg border border-slate-300 px-3 py-1 text-slate-700 hover:bg-slate-100
+                     disabled:text-slate-300 disabled:cursor-not-allowed disabled:hover:bg-transparent">
+        Abrir documento original</button>
+    </div>
+  </footer>
+
+  <div id="overlay" class="fixed inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-white/90">
+    <div id="spinner" class="size-10 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600"></div>
+    <p id="overlay-msg" class="max-w-xl px-6 text-center text-slate-600">Cargando modelo e índice...</p>
+  </div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let results = [];          // what the left list currently shows
+let searchResults = [];    // last search, kept while the bookmarks view is open
+let view = "search";       // "search" | "marks"
+let selected = -1, lastQuery = "";
+let marked = new Set();    // global chunk numbers currently bookmarked (as far as we know)
+let markCount = 0;         // authoritative total from the backend
+let metadataFile = true;
+let busy = false;          // export dialog open
+
+const STAR = '<svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-2 group-aria-pressed:fill-current" aria-hidden="true"><path stroke-linejoin="round" d="M6 3h12a1 1 0 0 1 1 1v17.2a.5.5 0 0 1-.8.4L12 17l-6.2 4.6a.5.5 0 0 1-.8-.4V4a1 1 0 0 1 1-1z"/></svg>';
+
+// The real title (from documents/metadata) when there is one, else the indexed name.
+const titleOf = (r) => (r.metadata_found && r.metadata && r.metadata.title && String(r.metadata.title).trim()) || r.doc_title;
+const hasRealTitle = (r) => titleOf(r) !== r.doc_title;
+const byline = (r) => {
+  const m = r.metadata || {};
+  const a = Array.isArray(m.author) ? m.author.join("; ") : m.author;
+  return [a, m.year].filter((x) => x != null && String(x).trim() !== "").join(" · ");
+};
+
+async function init() {
+  for (;;) {
+    const st = await pywebview.api.status();
+    if (st.state === "loading") { $("overlay-msg").textContent = st.message; await sleep(500); continue; }
+    if (st.state === "error") {
+      $("spinner").classList.add("hidden");
+      $("overlay-msg").textContent = st.message;
+      $("overlay-msg").classList.replace("text-slate-600", "text-red-600");
+      return;
+    }
+    return onReady(st);
+  }
+}
+
+function onReady(st) {
+  for (const d of st.docs) {
+    const o = document.createElement("option");
+    o.value = d.id; o.textContent = d.title;
+    $("doc").appendChild(o);
+  }
+  if (st.problems.length) {
+    $("warn").textContent = "Índices omitidos: " + st.problems.join(" · ");
+    $("warn").classList.remove("hidden");
+  }
+  metadataFile = st.metadata_file !== false;
+  setMarkCount(st.n_bookmarks || 0);
+  $("status").textContent = st.docs.length
+    ? `Listo: ${st.docs.length} documento(s), ${st.n_chunks} fragmentos.` +
+      (metadataFile ? "" : " Sin metadata.json: se muestran los nombres de archivo.")
+    : "No se encontró ningún documento indexado en index/.";
+  $("q").disabled = false; $("go").disabled = false;
+  $("overlay").classList.add("hidden");
+  $("q").focus();
+}
+
+function setMarkCount(n) {
+  markCount = n;
+  $("marks-count").textContent = n;
+  $("marks").disabled = false;
+  $("export").disabled = busy || n === 0;
+}
+
+function syncMarked(list) {
+  for (const r of list) r.bookmarked ? marked.add(r.chunk) : marked.delete(r.chunk);
+}
+
+async function search() {
+  const query = $("q").value.trim();
+  if (!query) return;
+  $("go").disabled = true;
+  $("status").textContent = "Buscando...";
+  const res = await pywebview.api.search(query, parseInt($("k").value), $("doc").value);
+  $("go").disabled = false;
+  if (res.error) { $("status").textContent = "Error: " + res.error; return; }
+  lastQuery = query; searchResults = res.results;
+  syncMarked(searchResults);
+  setView("search", false);
+  $("status").textContent = `${results.length} resultado(s).`;
+}
+
+// Switch between the search results and the bookmarks list.
+async function setView(v, announce = true) {
+  view = v;
+  $("marks").setAttribute("aria-pressed", v === "marks");
+  if (v === "marks") {
+    const res = await pywebview.api.list_bookmarks();
+    if (res.error) { view = "search"; $("marks").setAttribute("aria-pressed", false); $("status").textContent = "Error: " + res.error; return; }
+    results = res.results;
+    syncMarked(results);
+    setMarkCount(results.length);
+    if (announce) $("status").textContent = `${results.length} marcador(es).`;
+  } else {
+    results = searchResults;
+    if (announce) $("status").textContent = results.length ? `${results.length} resultado(s).` : "";
+    // Bookmarks may have been removed from the other view.
+    results.forEach((r) => { r.bookmarked = marked.has(r.chunk); });
+  }
+  renderList();
+  if (results.length) select(0); else clearReader();
+}
+
+function renderList() {
+  const list = $("list");
+  list.textContent = "";
+  results.forEach((r, i) => {
+    const row = document.createElement("div");
+    row.className = "flex items-start border-b border-slate-100 hover:bg-slate-50";
+    row.dataset.i = i;
+
+    const b = document.createElement("button");
+    b.className = "block min-w-0 flex-1 py-3 pl-4 pr-2 text-left";
+
+    const top = document.createElement("div");
+    top.className = "flex items-center justify-between gap-2";
+    const title = document.createElement("span");
+    title.className = "truncate text-sm font-medium text-slate-700";
+    title.textContent = titleOf(r);
+    title.title = titleOf(r);
+    top.append(title);
+    if (r.score != null) {
+      const badge = document.createElement("span");
+      badge.className = "shrink-0 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700";
+      badge.textContent = r.score.toFixed(3);
+      top.append(badge);
+    }
+    b.append(top);
+
+    const by = [byline(r), r.page != null ? `pág. ${r.page}` : ""].filter(Boolean).join(" · ");
+    if (by) {
+      const meta = document.createElement("p");
+      meta.className = "mt-0.5 truncate text-xs text-slate-400";
+      meta.textContent = by;
+      b.append(meta);
+    }
+
+    const snip = document.createElement("p");
+    snip.className = "mt-1 line-clamp-3 text-sm text-slate-500";
+    snip.textContent = r.text;
+    b.append(snip);
+    b.addEventListener("click", () => select(i));
+
+    const star = document.createElement("button");
+    star.className = "mark-btn group mr-2 mt-2.5 shrink-0 rounded p-1 text-slate-300 " +
+                     "hover:text-amber-500 aria-pressed:text-amber-500";
+    star.innerHTML = STAR;
+    star.addEventListener("click", () => toggleMark(i));
+
+    row.append(b, star);
+    list.appendChild(row);
+    paintMark(i);
+  });
+}
+
+// Reflect results[i]'s bookmark state in the list row and (if selected) the reader.
+function paintMark(i) {
+  const r = results[i];
+  const on = marked.has(r.chunk);
+  const star = $("list").children[i]?.querySelector(".mark-btn");
+  if (star) {
+    star.setAttribute("aria-pressed", on);
+    star.title = on ? "Quitar marcador" : "Marcar este fragmento";
+    star.setAttribute("aria-label", star.title);
+  }
+  if (i === selected) {
+    $("r-mark").setAttribute("aria-pressed", on);
+    $("r-mark-label").textContent = on ? "Marcado" : "Marcar";
+  }
+}
+
+async function toggleMark(i = selected) {
+  if (i < 0 || i >= results.length) return;
+  const r = results[i];
+  const res = await pywebview.api.toggle_bookmark(r.chunk);
+  if (res.error) { $("status").textContent = "Error: " + res.error; return; }
+  res.bookmarked ? marked.add(r.chunk) : marked.delete(r.chunk);
+  r.bookmarked = res.bookmarked;
+  setMarkCount(res.count);
+  $("status").textContent = res.bookmarked ? "Fragmento marcado." : "Marcador quitado.";
+  if (view === "marks" && !res.bookmarked) {
+    // Un-bookmarked from the bookmarks list: drop it and move to the neighbour.
+    results.splice(i, 1);
+    renderList();
+    if (results.length) select(Math.min(i, results.length - 1)); else clearReader();
+  } else {
+    paintMark(i);
+  }
+}
+
+function highlight(el, text, query) {
+  el.textContent = "";
+  const words = [...new Set(query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4))];
+  if (!words.length) { el.textContent = text; return; }
+  const re = new RegExp("(" + words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "giu");
+  text.split(re).forEach((part, i) => {
+    if (i % 2) {
+      const m = document.createElement("mark");
+      m.className = "rounded bg-yellow-200 px-0.5";
+      m.textContent = part;
+      el.appendChild(m);
+    } else {
+      el.appendChild(document.createTextNode(part));
+    }
+  });
+}
+
+function select(i) {
+  if (i < 0 || i >= results.length) return;
+  selected = i;
+  const r = results[i];
+  [...$("list").children].forEach((b, n) => {
+    b.classList.toggle("bg-indigo-50", n === i);
+    b.classList.toggle("border-l-4", n === i);
+    b.classList.toggle("border-l-indigo-500", n === i);
+  });
+  $("list").children[i].scrollIntoView({ block: "nearest" });
+  $("empty").classList.add("hidden");
+  $("article").classList.remove("hidden");
+  $("r-title").textContent = titleOf(r);
+  // When the title came from metadata, keep the file name visible as a secondary line.
+  $("r-file").textContent = r.doc_title;
+  $("r-file").classList.toggle("hidden", !hasRealTitle(r));
+  $("r-meta").textContent = `Fragmento ${r.chunk}` + (r.page != null ? ` · pág. ${r.page}` : "") +
+                            (r.score != null ? ` · similitud ${r.score.toFixed(3)}` : "");
+  highlight($("r-body"), r.text, view === "marks" ? "" : lastQuery);
+
+  $("r-cite-text").textContent = r.citation;
+  const lines = $("r-meta-lines");
+  lines.textContent = "";
+  (r.metadata_lines || []).forEach((l) => {
+    const li = document.createElement("li");
+    li.textContent = l;
+    if (!r.metadata_found) li.className = "text-amber-700";
+    lines.appendChild(li);
+  });
+
+  paintMark(i);
+  $("reader").scrollTop = 0;
+  $("open").disabled = !r.has_source;
+}
+
+function clearReader() {
+  selected = -1;
+  $("list").textContent = "";
+  $("article").classList.add("hidden");
+  $("empty").textContent = view === "marks" ? "Aún no has marcado ningún fragmento." : "Sin resultados.";
+  $("empty").classList.remove("hidden");
+  $("open").disabled = true;
+}
+
+async function exportCitations() {
+  if (busy || !markCount) return;
+  busy = true; $("export").disabled = true;
+  $("status").textContent = "Exportando citas...";
+  const res = await pywebview.api.export_citations();
+  busy = false; setMarkCount(markCount);
+  if (res.error) { $("status").textContent = "Error: " + res.error; return; }
+  if (res.cancelled) { $("status").textContent = "Exportación cancelada."; return; }
+  $("status").textContent = `Se exportaron ${res.exported} cita(s) a ${res.path}` +
+    (res.missing_metadata ? ` (${res.missing_metadata} sin metadatos)` : "") + ".";
+  $("status").title = res.path;
+}
+
+$("go").addEventListener("click", search);
+$("q").addEventListener("keydown", (e) => { if (e.key === "Enter") search(); });
+$("marks").addEventListener("click", () => setView(view === "marks" ? "search" : "marks"));
+$("r-mark").addEventListener("click", () => toggleMark());
+$("export").addEventListener("click", exportCitations);
+$("open").addEventListener("click", () => {
+  if (selected >= 0) pywebview.api.open_source(results[selected].doc_id);
+});
+document.addEventListener("keydown", (e) => {
+  if (document.activeElement && ["INPUT", "SELECT"].includes(document.activeElement.tagName)) return;
+  if (e.key === "ArrowDown") { e.preventDefault(); select(Math.min(selected + 1, results.length - 1)); }
+  if (e.key === "ArrowUp") { e.preventDefault(); select(Math.max(selected - 1, 0)); }
+  if (e.key === "b" && !e.ctrlKey && !e.metaKey && !e.altKey) toggleMark();
+});
+window.addEventListener("pywebviewready", init);
+</script>
+</body>
+</html>
